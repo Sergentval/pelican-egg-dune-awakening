@@ -16,6 +16,19 @@ here on the log is maintained with each merge.
   egg JSON** into the panel, then Reinstall. An imported egg is a copy; the
   panel never picks up new variables on its own.
 
+## 2026-12-01 — The Polar Cap starts on travel ("In Queue … Server Status: OFFLINE" no longer hangs)
+
+**Reinstall** to pick it up.
+
+- **Travel to the Polar Sink stayed "In Queue", server OFFLINE.** Reported by Das Flo right after #145.
+  - The Director's built-in `director_config.ini` (1.6.0.0) runs `PolarCap_1` in `Dimension` mode. It logged `instancingMode=Dimension` for the request.
+  - mock-k8s only starts an on-demand map on `instancingMode=ClassicalInstancing`, so nothing started the instance.
+  - #145 was tested with a travel line written by hand in the ClassicalInstancing form, which hid this.
+- **New boot step, `scripts/ensure_instancing_modes.py`.** It sets `PolarCap_1=ClassicalInstancing`, as Funcom's own `update_maps.sh` does on k3s.
+  - The file that counts is the built-in one in the Director's working directory: `DeepDesert_1` follows its `Dimension` line, not the egg's `[ InstancingModes ]` override. A Reinstall re-extracts that file, so the step runs on every boot.
+  - The runtime copies under `runtime/director-conf.d/` get the same line. The operator's `server/state/director_config.ini` is never touched.
+- **Verified on our test server.** The Director now lists `ClassicalInstancing group PolarCap_1`, the path the Halloween wreck takes. Deep Desert and Survival are unchanged.
+
 ## 2026-12-01 — Blood and Ice: the Polar Cap and The Facility can start
 
 **Reinstall** to pick it up, once your server is on game 1.6.0.0 (Steam build 27044536, released 2026-12-01 15:09 UTC). The partition rows are added on the next boot.

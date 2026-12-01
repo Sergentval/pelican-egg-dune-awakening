@@ -651,6 +651,21 @@ mkdir -p "$RUNTIME/director-conf.d"
 cp -f "$STATE/director_config.ini" "$RUNTIME/director-conf.d/director_config.ini" 2>/dev/null || true
 cp -f "$STATE/director_config.ini" "$RUNTIME/director-conf.d/director.ini"        2>/dev/null || true
 
+# The Director's built-in config runs PolarCap_1 in Dimension mode, which
+# mock-k8s never starts on demand: travel waited "In Queue … Server Status:
+# OFFLINE" forever. Force ClassicalInstancing, as Funcom's update_maps.sh
+# does. The file that counts is the built-in one in the Director's working
+# directory (DeepDesert_1 follows its Dimension line, not our conf.d override);
+# a Reinstall re-extracts it, so this runs on every boot. The runtime copies
+# get the same line, the operator's file under state/ never does. Never
+# blocks the boot.
+for f in "$(rootfs director)/Tools/Battlegroups/Director/BattlegroupDirector/director_config.ini" \
+         "$RUNTIME/director-conf.d/director_config.ini" "$RUNTIME/director-conf.d/director.ini"; do
+  [ -f "$f" ] || continue
+  python3 "$SCRIPTS/ensure_instancing_modes.py" "$f" \
+    || warn "ensure_instancing_modes failed on $f: the Polar Cap will not start on travel"
+done
+
 
 # --------------------------------------------------------------------------
 # --------------------------------------------------------------------------
