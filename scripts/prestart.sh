@@ -453,6 +453,10 @@ VALUES
   -- November 2026 Halloween wreck ("Wreck of the Hieronymus") hung on
   -- "Connecting" without both.
   (90, 'CB_Halloween_Event_Shipwreck_01', '{"box":{"max_x":1,"max_y":1,"min_x":0,"min_y":0},"type":"box2d_array"}'::jsonb, 0, false, 'Wreck of the Hieronymus'),
+  -- 91/92: Blood and Ice (December 2026), same case. Travel to the Polar
+  -- Cap and The Facility hangs on "Connecting" without them.
+  (91, 'PolarCap_1', '{"box":{"max_x":1,"max_y":1,"min_x":0,"min_y":0},"type":"box2d_array"}'::jsonb, 0, false, 'Polar Cap'),
+  (92, 'CB_Dungeon_TheFacility', '{"box":{"max_x":1,"max_y":1,"min_x":0,"min_y":0},"type":"box2d_array"}'::jsonb, 0, false, 'The Facility'),
   -- SH_FallenLight warm anchor. Funcom ships this map (GameTweaks
   -- PlayerHardCap=80) but CubeCoders' AMP module never seeded it. We
   -- always insert the row — costs nothing if the operator doesn't

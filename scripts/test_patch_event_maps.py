@@ -28,6 +28,8 @@ sys.modules["patch_event_maps"] = pem  # dataclasses resolve their module
 _spec.loader.exec_module(pem)
 
 HALLOWEEN = "CB_Halloween_Event_Shipwreck_01"
+# Every map the patch registers, in EVENT_MAPS order.
+ADDED = [m.name for m in pem.EVENT_MAPS]
 
 # A cut-down world-template.yaml with Funcom's real indentation: the
 # worldPartitions list and the serverGroup sets are both at depth 12/10.
@@ -109,29 +111,35 @@ class PatchFixture(unittest.TestCase):
         self.out, self.added = pem.patch_template(FIXTURE)
         self.doc = yaml.safe_load(self.out)
 
-    def test_reports_added_map(self):
-        self.assertEqual(self.added, [HALLOWEEN])
+    def test_reports_added_maps(self):
+        self.assertEqual(self.added, ADDED)
+        self.assertEqual(ADDED, [HALLOWEEN, "PolarCap_1", "CB_Dungeon_TheFacility"])
 
     def test_adds_world_partition_with_reserved_id(self):
-        entry = [e for e in world_partitions(self.doc) if e["map"] == HALLOWEEN]
-        self.assertEqual(len(entry), 1)
-        self.assertEqual(
-            entry[0]["partitions"],
-            [{"dimension": 0, "disable": False, "id": pem.EVENT_MAPS[0].partition_id,
-              "maxX": 1, "maxY": 1, "minX": 0, "minY": 0}],
-        )
+        for m in pem.EVENT_MAPS:
+            entry = [e for e in world_partitions(self.doc) if e["map"] == m.name]
+            self.assertEqual(len(entry), 1, m)
+            self.assertEqual(
+                entry[0]["partitions"],
+                [{"dimension": 0, "disable": False, "id": m.partition_id,
+                  "maxX": 1, "maxY": 1, "minX": 0, "minY": 0}],
+            )
+
+    def test_reserved_ids_are_unique(self):
+        ids = [m.partition_id for m in pem.EVENT_MAPS]
+        self.assertEqual(len(ids), len(set(ids)))
 
     def test_keeps_existing_world_partitions(self):
         names = [e["map"] for e in world_partitions(self.doc)]
-        self.assertEqual(names, ["Survival_1", "CB_Story_Hephaestus", HALLOWEEN])
+        self.assertEqual(names, ["Survival_1", "CB_Story_Hephaestus", *ADDED])
 
     def test_clones_server_set_from_template_map(self):
         sets = server_sets(self.doc)
         names = [s["map"] for s in sets]
-        self.assertEqual(names, ["Survival_1", "CB_Story_Hephaestus", HALLOWEEN, "Overmap"])
+        self.assertEqual(names, ["Survival_1", "CB_Story_Hephaestus", *ADDED, "Overmap"])
         heph = sets[1]
-        clone = sets[2]
-        self.assertEqual({**heph, "map": HALLOWEEN}, clone)
+        for clone, name in zip(sets[2:2 + len(ADDED)], ADDED):
+            self.assertEqual({**heph, "map": name}, clone)
 
     def test_leaves_restart_scaler_patterns_alone(self):
         self.assertEqual(self.doc["spec"]["restartScalers"], [{"map": "^(.*_)Story_.*", "size": 1}])
@@ -144,8 +152,13 @@ class PatchFixture(unittest.TestCase):
 
 class Refusals(unittest.TestCase):
     def test_skips_map_funcom_already_lists(self):
+        # Funcom listing one of them (here the wreck) leaves only the others.
         listed = FIXTURE.replace("- map: CB_Story_Hephaestus", f"- map: {HALLOWEEN}", 1)
-        out, added = pem.patch_template(listed)
+        _, added = pem.patch_template(listed)
+        self.assertEqual(added, [n for n in ADDED if n != HALLOWEEN])
+        # Funcom listing all of them leaves the file untouched.
+        only = (pem.EventMap(HALLOWEEN, 90, "CB_Story_Hephaestus"),)
+        out, added = pem.patch_template(listed, only)
         self.assertEqual(added, [])
         self.assertEqual(out, listed)
 
@@ -178,14 +191,14 @@ class RealTemplate(unittest.TestCase):
     def test_patches_real_depot_template(self):
         text = pathlib.Path(os.environ["DUNE_WORLD_TEMPLATE"]).read_text()
         out, added = pem.patch_template(text)
-        self.assertEqual(added, [HALLOWEEN])
+        self.assertTrue(set(added) <= set(ADDED), added)
         assert yaml is not None
         doc = yaml.safe_load(out)
         maps = []
 
         def walk(v):
             if isinstance(v, dict):
-                if v.get("map") == HALLOWEEN:
+                if v.get("map") in ADDED:
                     maps.append(v)
                 for c in v.values():
                     walk(c)
@@ -194,7 +207,7 @@ class RealTemplate(unittest.TestCase):
                     walk(c)
 
         walk(doc)
-        self.assertEqual(len(maps), 2)  # one worldPartitions entry + one server set
+        self.assertEqual(len(maps), 2 * len(ADDED))  # a worldPartitions entry + a server set each
         self.assertEqual(pem.patch_template(out), (out, []))
 
 
