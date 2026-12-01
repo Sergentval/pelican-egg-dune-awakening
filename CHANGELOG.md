@@ -16,6 +16,18 @@ here on the log is maintained with each merge.
   egg JSON** into the panel, then Reinstall. An imported egg is a copy; the
   panel never picks up new variables on its own.
 
+## 2026-12-01 — Blood and Ice: the Polar Cap and The Facility can start
+
+**Reinstall** to pick it up, once your server is on game 1.6.0.0 (Steam build 27044536, released 2026-12-01 15:09 UTC). The partition rows are added on the next boot.
+
+- **Before that build, every self-hosted server showed "Outdated Client – M52".** The game client got 1.6.0.0 at 11:30 UTC, the self-hosting server files (app 4754530) only at 15:09 UTC. Nothing in the egg caused it: a Reinstall after 15:09 UTC fetches the new server.
+- **Travel to the new maps would hang on "Connecting".** Same case as the Halloween wreck: the game ships `PolarCap_1` (the Polar Cap, DB map id 44) and `CB_Dungeon_TheFacility`, and Funcom's `world-template.yaml` lists neither.
+  - Funcom's own fix for k3s battlegroups is the new `scripts/setup/update_maps.sh` in the depot. It clones `DLC_Story_LostHarvest_EcolabB`'s server set for both maps.
+  - `patch_event_maps.py` now registers both, cloning `CB_Story_Hephaestus`'s set. In this build that set is identical to `EcolabB`'s except for `map`.
+  - When several maps are cloned from one set, their copies now follow the order of the list instead of the reverse.
+- **Partitions 91 (Polar Cap) and 92 (The Facility) are reserved by this egg.** `prestart.sh` seeds the matching rows. A new test checks that the reserved ids are unique.
+- **Verified on our test server (game 1.6.0.0).** After a restart, the Director subscribed to both travel queues. A travel request started each instance, and both reported `ready:true` about a minute later.
+
 ## 2026-11-07 — Admin tools: journey presets, Solaris and the player summary work again
 
 **Reinstall** to pick it up. The game's database schema changed under four admin commands. Each now matches the current schema, checked live on our test server (game 1.5.15.4).

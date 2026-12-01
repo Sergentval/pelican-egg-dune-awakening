@@ -45,6 +45,13 @@ class EventMap:
 
 EVENT_MAPS: tuple[EventMap, ...] = (
     EventMap("CB_Halloween_Event_Shipwreck_01", 90, "CB_Story_Hephaestus"),
+    # Blood and Ice (1.6.0.0, build 27044536): the template still leaves both
+    # maps out. Funcom's own scripts/setup/update_maps.sh adds them to k3s
+    # battlegroups by cloning DLC_Story_LostHarvest_EcolabB's server set; in
+    # build 27044536 that set is identical to CB_Story_Hephaestus's except for
+    # `map`, so the source already used for the wreck serves here too.
+    EventMap("PolarCap_1", 91, "CB_Story_Hephaestus"),
+    EventMap("CB_Dungeon_TheFacility", 92, "CB_Story_Hephaestus"),
 )
 
 
@@ -161,11 +168,17 @@ def patch_template(text: str, maps: tuple[EventMap, ...] = EVENT_MAPS) -> tuple[
     if any(at < end for at, _ in set_inserts):
         raise TemplateShapeError("serverGroup comes before worldPartitions")
 
+    # Maps cloned from the same source land at the same index: join their
+    # blocks in EVENT_MAPS order, so the sets read in the order they are listed.
+    blocks_at: dict[int, list[str]] = {}
+    for at, block in set_inserts:
+        blocks_at[at] = blocks_at.get(at, []) + block
+
     # Apply bottom-up (server sets sit after worldPartitions) so earlier
     # indices stay valid.
     out = list(lines)
-    for at, block in sorted(set_inserts, key=lambda p: p[0], reverse=True):
-        out[at:at] = block
+    for at in sorted(blocks_at, reverse=True):
+        out[at:at] = blocks_at[at]
     out[end:end] = partition_lines
     return "".join(out), [m.name for m in todo]
 
