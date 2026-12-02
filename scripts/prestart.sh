@@ -292,14 +292,29 @@ mkdir -p "$PGDATA"
 chmod 0700 "$PGDATA"
 
 if [ ! -f "$PGDATA/PG_VERSION" ]; then
+  # A data dir without PG_VERSION is never a valid cluster -- it can
+  # only be debris from a previously failed initdb (crashed container,
+  # OOM kill, unresolvable runtime uid, ...). initdb refuses to run in
+  # a non-empty directory, so the debris bricks the server in a crash
+  # loop no restart can escape. No valid data can exist here: wipe it.
+  if [ -n "$(ls -A "$PGDATA" 2>/dev/null)" ]; then
+    log "Postgres data dir is not empty but has no PG_VERSION -- wiping invalid cluster debris."
+    find "$PGDATA" -mindepth 1 -delete
+  fi
+
   log "Initialising database (first run). This may take a minute without visible activity."
-  env -i HOME=/tmp LC_ALL=C \
+  initdb_out=$(env -i HOME=/tmp LC_ALL=C \
     LD_LIBRARY_PATH=$(ldlib postgres) \
     ICU_DATA=$(icu_dir postgres) \
     "$EXTRACTED/postgres/usr/local/bin/initdb" \
       -D "$PGDATA" -U postgres \
       --auth-host=scram-sha-256 --auth-local=trust \
-      -E UTF8 --locale=C 2>&1 | tail -10
+      -E UTF8 --locale=C 2>&1) || {
+    printf '%s\n' "$initdb_out" | tail -10 >&2
+    die "initdb failed -- aborting before any config is written into the data dir"
+  }
+  printf '%s\n' "$initdb_out" | tail -10
+
 
   # Append our overrides
   cat >> "$PGDATA/postgresql.conf" <<EOF
