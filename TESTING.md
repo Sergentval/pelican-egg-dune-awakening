@@ -164,6 +164,7 @@ failure here is never worth booting a server to investigate.
 ```bash
 for t in scripts/test_*.py; do python3 "$t" || break; done  # pure-logic units
 bash scripts/test_console_panel.sh                          # console `panel` commands (~40s)
+bash scripts/tests/test-update-game.sh                      # boot-time updater logic, fully mocked
 ```
 
 `test_console_panel.sh` boots the real `console.sh` against a throwaway

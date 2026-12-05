@@ -5,11 +5,11 @@
 # Steam currently publishes, and say so in the console when they differ.
 #
 # Advisory only. It reads two numbers and prints; it never touches the game
-# files, never fails the boot, and never updates anything. Updating is the
-# panel's Reinstall, which is deliberate: pulling 5 GB of new binaries under a
-# server that is already running would swap the code out from under live
-# players, and a boot-time download would turn every restart into a gamble on
-# Funcom's CDN.
+# files, never fails the boot, and never updates anything itself. The upstream
+# update path is the panel's Reinstall; this fork additionally ships an opt-out
+# boot-time updater (update-game.sh) which runs before any game service starts.
+# This checker remains the fallback warning when that updater is disabled,
+# unavailable, or fails.
 #
 # Why it exists
 # -------------
