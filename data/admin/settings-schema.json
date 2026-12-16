@@ -2591,7 +2591,7 @@
       "default": "35",
       "enum": null,
       "category": "Inventory",
-      "label": "Player Inventory Starting Size",
+      "label": "Player Inventory Starting Size — CLIENT-GATED: server accepts it, but clients clamp to 35 unless every player also edits their own client Game.ini. No effect on its own.",
       "client_gated": "yes",
       "advanced": false,
       "verified": false
@@ -2606,7 +2606,7 @@
       "default": "175.000000",
       "enum": null,
       "category": "Inventory",
-      "label": "Player Inventory Starting Volume Capacity",
+      "label": "Player Inventory Starting Volume Capacity — CLIENT-GATED: server accepts it, but clients clamp to 175 unless every player also edits their own client Game.ini. To raise carry capacity server-side, use Inventory Volume Multiplier instead.",
       "client_gated": "yes",
       "advanced": false,
       "verified": false
@@ -3183,7 +3183,7 @@
       "default": "1.000000",
       "enum": null,
       "category": "Custom Rules — Harvesting",
-      "label": "Inventory Volume Multiplier — Higher = carry more items.",
+      "label": "Inventory Volume Multiplier — the supported way to raise player carry capacity on a dedicated server (works server-side, no client edits needed).",
       "range": "0.1 to 10",
       "client_gated": "unknown",
       "advanced": false,
