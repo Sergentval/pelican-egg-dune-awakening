@@ -12,7 +12,9 @@
 #      into the image.
 #   2. The 12 runtime dependencies the CubeCoders launch scripts need
 #      (bash, jq, gawk, openssl, file, python3, sed, grep, iproute2,
-#      util-linux, gzip, tar, ca-certificates, procps).
+#      util-linux, gzip, tar, ca-certificates, procps) plus patchelf,
+#      which the boot-time updater (DUNE_AUTO_UPDATE) needs to re-extract
+#      Funcom OCI binaries after a SteamCMD depot update.
 #   3. tini as PID 1, with -g for process-group signal forwarding — the
 #      start scripts background ~10 services via setsid; without proper
 #      reaping we leak zombies on every container restart.
@@ -51,6 +53,7 @@ RUN apt-get update \
         gzip \
         iproute2 \
         jq \
+        patchelf \
         openssl \
         procps \
         python3 \

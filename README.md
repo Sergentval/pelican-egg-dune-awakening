@@ -386,7 +386,26 @@ reproducible installs.
 
 ### Updating
 
-Run **Reinstall** on the server. It re-fetches `scripts/`, `mock-k8s/` and
+With `DUNE_AUTO_UPDATE=1` (the egg default) a plain **Restart** is enough:
+before anything else starts, `scripts/update-game.sh` compares the installed
+depot build against the published one and, when they differ, runs SteamCMD
+plus the OCI extraction/patchelf step. When the builds match it skips the
+download entirely, so an up-to-date server pays only a few extra seconds of
+boot time. The update runs before any service starts, so no live process is
+ever overwritten mid-game. Failure handling is deliberately conservative:
+
+| What fails | What happens |
+|---|---|
+| SteamCMD errors or times out | Boot continues on the previously extracted build |
+| The published-build lookup is down | SteamCMD itself decides — it is the authoritative answer |
+| Extraction/patchelf fails after a successful download | Boot stops, because `extracted/` may be mixed-generation |
+| `patchelf` missing from an old runtime image | Update skipped, boot continues; one Reinstall copies it into `scripts/bin/` |
+
+Set `DUNE_AUTO_UPDATE=0` for the stock behaviour, where updates apply only
+on Reinstall. Each boot writes the outcome to `server/state/update-game.json`.
+
+The alternative path — and the fallback when something above goes wrong — is
+**Reinstall** on the server. It re-fetches `scripts/`, `mock-k8s/` and
 `data/` from the repo — and **does not touch your data**. Everything
 persistent lives under `server/state/`, which the install never writes to:
 
