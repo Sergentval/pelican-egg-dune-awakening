@@ -72,9 +72,9 @@ echo "[entrypoint] [INFO]   External IP: ${DUNE_EXTERNAL_IP:-<unset>}"
 # old world untouched. See scripts/admin_worldreset.py.
 run_boot_stage scripts/apply-world-reset.sh "$BASE"
 
-# Optional boot-time game update. This fork enables it by default via the
-# DUNE_AUTO_UPDATE egg variable; set that variable to 0 to restore the
-# upstream Reinstall-only behaviour. Runs before prestart and before any game
+# Boot-time game update, on by default via the DUNE_AUTO_UPDATE egg
+# variable; set that variable to 0 to restore the Reinstall-only
+# behaviour. Runs before prestart and before any game
 # service exists, so binaries are never swapped under live players.
 run_boot_stage scripts/update-game.sh "$BASE"
 

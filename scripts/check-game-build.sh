@@ -5,10 +5,10 @@
 # Steam currently publishes, and say so in the console when they differ.
 #
 # Advisory only. It reads two numbers and prints; it never touches the game
-# files, never fails the boot, and never updates anything itself. The upstream
-# update path is the panel's Reinstall; this fork additionally ships an opt-out
-# boot-time updater (update-game.sh) which runs before any game service starts.
-# This checker remains the fallback warning when that updater is disabled,
+# files, never fails the boot, and never updates anything itself. Updates come
+# from the boot-time updater (update-game.sh, on by default, runs before any
+# game service starts) or from the panel's Reinstall. This checker remains the
+# fallback warning when that updater is disabled,
 # unavailable, or fails.
 #
 # Why it exists

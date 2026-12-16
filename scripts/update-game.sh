@@ -1,9 +1,9 @@
 #!/bin/bash
 # update-game.sh BASE_DIR
 #
-# Boot-time updater for operators who want Restart to mean "update, then
-# boot". The stock egg intentionally updates only on Reinstall; this stage
-# makes updates happen at boot instead. It runs BEFORE any service starts,
+# Boot-time updater: Restart means "update, then boot". Before this stage
+# existed the egg updated only on Reinstall; DUNE_AUTO_UPDATE=0 restores that
+# behaviour. It runs BEFORE any service starts,
 # so live player processes are never overwritten underneath a running server.
 #
 # Behaviour:
